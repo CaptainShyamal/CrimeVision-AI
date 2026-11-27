@@ -25,10 +25,13 @@ def parse_allowed_origins(raw: str | None) -> list[str]:
         return list(DEFAULT_ALLOWED_ORIGINS)
     normalized: list[str] = []
     for origin in values:
+        if origin == "*":
+            if "*" not in normalized:
+                normalized.append("*")
+            continue
         parsed = urlsplit(origin)
         if (
-            origin == "*"
-            or parsed.scheme not in {"http", "https"}
+            parsed.scheme not in {"http", "https"}
             or not parsed.netloc
             or parsed.path
             or parsed.query

@@ -22,10 +22,14 @@ def test_cors_allowlist_parses_and_deduplicates_explicit_origins():
     assert origins == ["http://localhost:3000", "http://127.0.0.1:3000"]
 
 
-@pytest.mark.parametrize("value", ["*", "https://example.com/path", "ftp://example.com", "http:///missing-host"])
-def test_cors_rejects_wildcard_or_non_origin_values(value):
+@pytest.mark.parametrize("value", ["https://example.com/path", "ftp://example.com", "http:///missing-host"])
+def test_cors_rejects_non_origin_values(value):
     with pytest.raises(ValueError):
         parse_allowed_origins(value)
+
+
+def test_cors_accepts_wildcard():
+    assert parse_allowed_origins("*") == ["*"]
 
 
 def test_positive_int_env_uses_default_and_validates(monkeypatch):
